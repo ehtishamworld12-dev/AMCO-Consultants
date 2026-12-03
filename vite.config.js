@@ -16,3 +16,4 @@ export default defineConfig({
     },
   },
 });
+base: '/AMCO-Consultants/',
