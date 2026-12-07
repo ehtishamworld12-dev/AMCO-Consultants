@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "/AMCO-Consultants/",
+  base: "/AMCO/",
   server: {
     proxy: {
       "/api": {
