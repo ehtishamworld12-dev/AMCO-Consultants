@@ -5,6 +5,18 @@ import { industryCategories, industryPages } from "./industryPageContent.js";
 import { leadershipProfiles } from "./leadershipProfiles.js";
 import { resourceCategories } from "./resourceCategories.js";
 
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function withBasePath(url) {
+  if (!BASE_PATH || typeof url !== "string" || !url.startsWith("/") || url.startsWith("//")) {
+    return url;
+  }
+  if (url === BASE_PATH || url.startsWith(`${BASE_PATH}/`)) {
+    return url;
+  }
+  return `${BASE_PATH}${url}`;
+}
+
 const profilePages = Object.fromEntries(leadershipProfiles.map(({ pageId, path, name, title, description }) => [
   pageId,
   { path, label: name, title, description },
@@ -114,7 +126,10 @@ export const pages = {
 };
 
 export function getPageFromPath(path) {
-  return Object.keys(pages).find((key) => pages[key].path === path) || "notFound";
+  const routePath = BASE_PATH && (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`))
+    ? path.slice(BASE_PATH.length) || "/"
+    : path;
+  return Object.keys(pages).find((key) => pages[key].path === routePath) || "notFound";
 }
 
 const services = [
@@ -339,7 +354,7 @@ function Icon({ name, className = "" }) {
 }
 
 function Mark({ header = false }) {
-  return <img className={header ? "brand-logo header-brand-logo" : "brand-logo"} src="/amco-consultants-wordmark-no-pen.png?v=1" alt="AMCO Consultants" />;
+  return <img className={header ? "brand-logo header-brand-logo" : "brand-logo"} src={withBasePath("/amco-consultants-wordmark-no-pen.png?v=1")} alt="AMCO Consultants" />;
 }
 
 function HeaderWordmark() {
@@ -395,7 +410,7 @@ function Header({ current }) {
   return (
     <header className="site-header">
       <div className="nav-wrap">
-        <a className="brand" href="/" aria-label="AMCO Consultants home">
+        <a className="brand" href={withBasePath("/")} aria-label="AMCO Consultants home">
           <Mark header />
         </a>
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(!menuOpen)}>
@@ -423,14 +438,14 @@ function Header({ current }) {
                     {serviceMenuGroups.map((group) => <section className="services-mega-group" key={group.title}>
                       <h2>{group.title}</h2>
                       <ul>{group.items.map(([label, detail, categoryId]) => <li key={categoryId}>
-                        <a className="services-mega-link" href={`/services/${categoryId}/`} onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
+                        <a className="services-mega-link" href={withBasePath(`/services/${categoryId}/`)} onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
                           <strong>{label}</strong><span>{detail}</span>
                         </a>
                       </li>)}</ul>
                     </section>)}
                   </div>
                   <div className="services-mega-footer">
-                    <a className="services-mega-all-link" href="/services/" onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
+                    <a className="services-mega-all-link" href={withBasePath("/services/")} onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
                       View All Services<Icon name="arrow" />
                     </a>
                   </div>
@@ -465,27 +480,27 @@ function Header({ current }) {
                 </button>
                 <div className="services-mega-menu industries-mega-menu" id="industries-mega-menu">
                   <div className="industries-mega-grid">
-                    {industryCategories.map((industry) => <a className="industry-mega-link" href={industry.href} key={industry.id} onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
+                    {industryCategories.map((industry) => <a className="industry-mega-link" href={withBasePath(industry.href)} key={industry.id} onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
                       <span className="industry-mega-icon" aria-hidden="true"><Icon name={industry.icon} /></span>
                       <span>{industry.title}</span>
                     </a>)}
                   </div>
                   <div className="services-mega-footer">
-                    <a className="services-mega-all-link" href="/industries/" onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
+                    <a className="services-mega-all-link" href={withBasePath("/industries/")} onClick={() => { setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); setMenuOpen(false); }}>
                       All Industries<Icon name="arrow" />
                     </a>
                   </div>
                 </div>
               </div>;
             }
-            return <a key={id} href={page.path} aria-current={current === id ? "page" : undefined} onClick={() => { setMenuOpen(false); setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); }}>
+            return <a key={id} href={withBasePath(page.path)} aria-current={current === id ? "page" : undefined} onClick={() => { setMenuOpen(false); setServicesHovered(false); setServicesPinned(false); setIndustriesHovered(false); setIndustriesPinned(false); }}>
               {page.label}
             </a>;
           })}
         </nav>
         <div className="header-actions">
-          {(current === "pricing" || current === "payment") && <a className="header-saved-card" href="/payment/#saved-payment-methods" aria-label="Saved payment methods"><Icon name="creditCard" /><span>Saved cards</span></a>}
-          <a className="nav-cta" href="/contact/">Book a consultation <Icon name="arrow" /></a>
+          {(current === "pricing" || current === "payment") && <a className="header-saved-card" href={withBasePath("/payment/#saved-payment-methods")} aria-label="Saved payment methods"><Icon name="creditCard" /><span>Saved cards</span></a>}
+          <a className="nav-cta" href={withBasePath("/contact/")}>Book a consultation <Icon name="arrow" /></a>
         </div>
       </div>
     </header>
@@ -497,7 +512,7 @@ function Eyebrow({ children }) {
 }
 
 function ButtonLink({ href, children, secondary = false }) {
-  return <a className={`button ${secondary ? "button-secondary" : ""}`} href={href}>{children}<Icon name="arrow" /></a>;
+  return <a className={`button ${secondary ? "button-secondary" : ""}`} href={withBasePath(href)}>{children}<Icon name="arrow" /></a>;
 }
 
 function ServiceCard({ service }) {
@@ -505,7 +520,7 @@ function ServiceCard({ service }) {
     <span className="icon-box"><Icon name={service.icon} /></span>
     <h3>{service.title}</h3>
     <p>{service.description}</p>
-    <a className="text-link" href={service.href}>Explore this service <Icon name="arrow" /></a>
+    <a className="text-link" href={withBasePath(service.href)}>Explore this service <Icon name="arrow" /></a>
   </article>;
 }
 
@@ -539,7 +554,7 @@ function ItinFeature() {
         <Eyebrow><Icon name="id" /> ITIN &amp; CAA Services</Eyebrow>
         <h2>Need Help With a U.S. ITIN Application?</h2>
         <p>We help eligible applicants prepare Form W-7 and supporting tax documents. An IRS-authorized Certifying Acceptance Agent reviews eligible identity documents. IRS rules determine which documents may be verified and whether originals are required.</p>
-        <ButtonLink href="/services/itin-caa/" secondary>Explore ITIN services</ButtonLink>
+        <ButtonLink href={withBasePath("/services/itin-caa/")} secondary>Explore ITIN services</ButtonLink>
       </div>
       <div className="itin-feature-panel">
         <ul className="feature-check-list">{items.map((item) => <li key={item}><span><Icon name="check" /></span>{item}</li>)}</ul>
@@ -559,7 +574,7 @@ function BookkeepingFeature() {
         <h2>Know Your Numbers. Make Better Decisions.</h2>
         <p>Accurate, reconciled books give you the information you need to manage cash, plan for taxes and grow with confidence.</p>
         <ul className="feature-check-list feature-check-list-light">{items.map((item) => <li key={item}><span><Icon name="check" /></span>{item}</li>)}</ul>
-        <div className="feature-actions"><ButtonLink href="/services/bookkeeping/">Explore bookkeeping</ButtonLink><ButtonLink href="/pricing/" secondary>View pricing</ButtonLink></div>
+        <div className="feature-actions"><ButtonLink href={withBasePath("/services/bookkeeping/")}>Explore bookkeeping</ButtonLink><ButtonLink href={withBasePath("/pricing/")} secondary>View pricing</ButtonLink></div>
       </div>
     </div>
   </section>;
@@ -575,7 +590,7 @@ function OutsourcingFeature() {
         <p>We support U.S. accounting firms with white-label bookkeeping, reconciliations, workpapers and back-office accounting services—all within your systems and review process.</p>
         <ul className="feature-check-list feature-check-list-light">{items.map((item) => <li key={item}><span><Icon name="check" /></span>{item}</li>)}</ul>
         <p className="feature-disclaimer">Engagements follow applicable confidentiality, tax-information disclosure and consent requirements.</p>
-        <ButtonLink href="/services/cpa-outsourcing/">Explore outsourcing</ButtonLink>
+        <ButtonLink href={withBasePath("/services/cpa-outsourcing/")}>Explore outsourcing</ButtonLink>
       </div>
       <img className="home-feature-image" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&amp;fit=crop&amp;w=1100&amp;q=80" alt="Accounting professionals collaborating at a table" loading="lazy" />
     </div>
@@ -589,7 +604,7 @@ function FAQSection() {
         <Eyebrow>FAQ</Eyebrow>
         <h2>Frequently Asked Questions</h2>
         <p>Find answers to common questions about our services, eligibility and engagement process.</p>
-        <a className="text-link" href="/resources/">Explore our resources <Icon name="arrow" /></a>
+        <a className="text-link" href={withBasePath("/resources/")}>Explore our resources <Icon name="arrow" /></a>
       </div>
       <div className="faq-list">
         {faqs.map(([question, answer], index) => <details className="faq-item" key={question} open={index === 0}>
@@ -606,7 +621,7 @@ function HomePage() {
     <section className="hero">
       <div className="hero-copy">
         <Eyebrow>
-          <a className="hero-category-link" href="/about/">
+          <a className="hero-category-link" href={withBasePath("/about/")}>
             <span className="status-dot" />
             U.S. TAX ACCOUNTING AND BUSINESS ADVISORY
             <Icon name="arrow" />
@@ -614,7 +629,7 @@ function HomePage() {
         </Eyebrow>
         <h1>Clarity for every financial decision.</h1>
         <p className="hero-lede">Tax work can feel complicated. We make it clear. AMCO Consultants brings tax preparation, bookkeeping, payroll, ITIN support and compliance together for people and businesses who need a dependable U.S. partner.</p>
-        <div className="button-row"><ButtonLink href="/contact/">Book a consultation</ButtonLink><ButtonLink href="/services/" secondary>Explore our services</ButtonLink></div>
+        <div className="button-row"><ButtonLink href={withBasePath("/contact/")}>Book a consultation</ButtonLink><ButtonLink href={withBasePath("/services/")} secondary>Explore our services</ButtonLink></div>
         <p className="hero-note"><strong>One team.</strong> One clear plan. Practical support at every step.</p>
       </div>
       <div className="hero-visual">
@@ -623,16 +638,16 @@ function HomePage() {
     </section>
     <HomeTrustBar />
     <section className="section section-muted">
-      <div className="section-heading heading-split"><div><Eyebrow>Our services</Eyebrow><h2>Tax, accounting and compliance support</h2><p>Focused services, a clear scope and support that fits your needs.</p></div><ButtonLink href="/services/" secondary>View all services</ButtonLink></div>
+      <div className="section-heading heading-split"><div><Eyebrow>Our services</Eyebrow><h2>Tax, accounting and compliance support</h2><p>Focused services, a clear scope and support that fits your needs.</p></div><ButtonLink href={withBasePath("/services/")} secondary>View all services</ButtonLink></div>
       <div className="service-grid">{services.map((service) => <ServiceCard key={service.title} service={service} />)}</div>
     </section>
     <section className="section why-section">
-      <div className="why-intro"><Eyebrow>Why AMCO Consultants?</Eyebrow><h2>A professional partner you can rely on</h2><p>We focus on accuracy, clear communication and responsible handling of your information — the qualities that matter in tax and accounting work.</p><a className="text-link home-about-link" href="/about/">Meet AMCO Consultants <Icon name="arrow" /></a><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Professionals collaborating around a table" loading="lazy" /></div>
+      <div className="why-intro"><Eyebrow>Why AMCO Consultants?</Eyebrow><h2>A professional partner you can rely on</h2><p>We focus on accuracy, clear communication and responsible handling of your information — the qualities that matter in tax and accounting work.</p><a className="text-link home-about-link" href={withBasePath("/about/")}>Meet AMCO Consultants <Icon name="arrow" /></a><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Professionals collaborating around a table" loading="lazy" /></div>
       <div className="reason-grid">{reasons.map(([icon, title, text]) => <article className="reason" key={title}><span className="icon-box"><Icon name={icon} /></span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </section>
     <section className="section section-muted">
       <div className="center-heading"><Eyebrow>Who we serve</Eyebrow><h2>Support for individuals, businesses and firms</h2><p>Our clients range from first-time filers to established businesses and accounting practices.</p></div>
-      <div className="industry-grid">{industries.map(([icon, title, text]) => <article className="industry-card" key={title}><Icon name={icon} /><div><h3>{title}</h3><p>{text}</p><a className="text-link" href="/industries/">Explore industries <Icon name="arrow" /></a></div></article>)}</div>
+      <div className="industry-grid">{industries.map(([icon, title, text]) => <article className="industry-card" key={title}><Icon name={icon} /><div><h3>{title}</h3><p>{text}</p><a className="text-link" href={withBasePath("/industries/")}>Explore industries <Icon name="arrow" /></a></div></article>)}</div>
     </section>
     <ProcessSection />
     <ItinFeature />
@@ -670,7 +685,7 @@ function AboutPage() {
   return <>
     <section className="about-hero">
       <div className="about-hero-inner">
-        <nav className="about-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">About Us</span></nav>
+        <nav className="about-breadcrumb" aria-label="Breadcrumb"><a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span><span aria-current="page">About Us</span></nav>
         <div className="about-hero-grid">
           <div className="about-hero-copy">
             <Eyebrow>About AMCO Consultants</Eyebrow>
@@ -712,7 +727,7 @@ function AboutPage() {
           <div className="about-leader-card-content">
             <h3>{name}</h3>
             <p className="about-leader-card-summary">{summary}</p>
-            <a className="about-profile-link" href={path}>View profile <Icon name="arrow" /></a>
+            <a className="about-profile-link" href={withBasePath(path)}>View profile <Icon name="arrow" /></a>
           </div>
         </article>)}
       </div>
@@ -732,7 +747,7 @@ function AboutPage() {
     <section className="about-cta-section">
       <div className="about-cta">
         <div><h2>Let’s discuss how we can help.</h2><p>Book a consultation to talk through your tax and accounting needs.</p></div>
-        <div className="about-cta-actions"><ButtonLink href="/contact/">Book a consultation</ButtonLink><ButtonLink href="/contact/" secondary>Request a quote</ButtonLink></div>
+        <div className="about-cta-actions"><ButtonLink href={withBasePath("/contact/")}>Book a consultation</ButtonLink><ButtonLink href={withBasePath("/contact/")} secondary>Request a quote</ButtonLink></div>
       </div>
     </section>
   </>;
@@ -781,7 +796,7 @@ function LeadershipProfilePage({ profile }) {
     <section className="service-banner">
       <div className="service-banner-inner">
         <nav className="service-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Home</a><span aria-hidden="true">›</span><a href="/about/#leadership">Leadership</a><span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
+          <a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span><a href={withBasePath("/about/#leadership")}>Leadership</a><span aria-hidden="true">›</span><span aria-current="page">{profile.name}</span>
         </nav>
         <div className="service-banner-copy">
           <Eyebrow>Professional profile</Eyebrow>
@@ -814,7 +829,7 @@ function LeadershipProfilePage({ profile }) {
           </div>}
         </article>
       </div>
-      <a className="text-link leadership-back-link" href="/about/#leadership"><Icon name="arrow" />Back to all leadership profiles</a>
+      <a className="text-link leadership-back-link" href={withBasePath("/about/#leadership")}><Icon name="arrow" />Back to all leadership profiles</a>
     </section>
   </>;
 }
@@ -849,7 +864,7 @@ function IndustriesPage() {
     <section className="service-detail-hero industry-page-hero">
       <div className="service-detail-hero-inner">
         <nav className="service-detail-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Industries</span>
+          <a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span><span aria-current="page">Industries</span>
         </nav>
         <div className="service-detail-hero-grid">
           <div className="service-detail-hero-copy">
@@ -869,12 +884,12 @@ function IndustriesPage() {
         </div>
         <IndustryRevealGrid className="industry-directory-grid">
           {industryCategories.map((industry, index) => <article className="industry-directory-card industry-reveal-card" id={industry.id} key={industry.id} style={{ animationDelay: `${index * 140}ms` }}>
-            <img className="industry-category-image" src={industry.image} alt={industry.imageAlt} loading="lazy" decoding="async" />
+            <img className="industry-category-image" src={withBasePath(industry.image)} alt={industry.imageAlt} loading="lazy" decoding="async" />
             <div className="industry-directory-card-content">
           <span className="industry-directory-icon" style={{ animationDelay: `${index * 140 + 180}ms` }}><Icon name={industry.icon} /></span>
               <h3>{industry.title}</h3>
               <p>{industry.description}</p>
-              <a className="text-link" href={industry.href}>View industry<Icon name="arrow" /></a>
+              <a className="text-link" href={withBasePath(industry.href)}>View industry<Icon name="arrow" /></a>
             </div>
           </article>)}
         </IndustryRevealGrid>
@@ -886,8 +901,8 @@ function IndustriesPage() {
         <p>We work with many types of businesses. Tell us about yours.</p>
       </div>
       <div className="bottom-cta-actions">
-        <ButtonLink href="/contact/">Book a Consultation</ButtonLink>
-        <ButtonLink href="/contact/" secondary>Contact Us</ButtonLink>
+        <ButtonLink href={withBasePath("/contact/")}>Book a Consultation</ButtonLink>
+        <ButtonLink href={withBasePath("/contact/")} secondary>Contact Us</ButtonLink>
       </div>
     </section>
   </>;
@@ -899,8 +914,8 @@ function IndustryDetailPage({ industry }) {
     <section className="service-detail-hero industry-detail-hero">
       <div className="service-detail-hero-inner">
         <nav className="service-detail-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Home</a><span aria-hidden="true">›</span>
-          <a href="/industries/">Industries</a><span aria-hidden="true">›</span>
+          <a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span>
+          <a href={withBasePath("/industries/")}>Industries</a><span aria-hidden="true">›</span>
           <span aria-current="page">{industry.title}</span>
         </nav>
         <div className="service-detail-hero-grid industry-detail-hero-grid">
@@ -909,11 +924,11 @@ function IndustryDetailPage({ industry }) {
             <h1>Accounting and Tax Support for {industry.title}</h1>
             <p>{industry.heroDescription}</p>
             <div className="service-detail-hero-actions">
-              <ButtonLink href="/contact/">Book a Consultation</ButtonLink>
-              <ButtonLink href="/contact/" secondary>Request a Quote</ButtonLink>
+              <ButtonLink href={withBasePath("/contact/")}>Book a Consultation</ButtonLink>
+              <ButtonLink href={withBasePath("/contact/")} secondary>Request a Quote</ButtonLink>
             </div>
           </div>
-          <img className="service-detail-hero-image industry-detail-hero-image" src={industry.image} alt={industry.imageAlt} fetchPriority="high" />
+          <img className="service-detail-hero-image industry-detail-hero-image" src={withBasePath(industry.image)} alt={industry.imageAlt} fetchPriority="high" />
         </div>
       </div>
     </section>
@@ -942,7 +957,7 @@ function IndustryDetailPage({ industry }) {
             <span className="industry-detail-service-icon" style={{ animationDelay: `${index * 70 + 180}ms` }}><Icon name={service.icon} /></span>
             <h3>{service.title}</h3>
             <p>{service.description}</p>
-            <a className="text-link" href={service.href}>Learn more<Icon name="arrow" /></a>
+            <a className="text-link" href={withBasePath(service.href)}>Learn more<Icon name="arrow" /></a>
           </article>)}
         </IndustryRevealGrid>
       </div>
@@ -952,16 +967,16 @@ function IndustryDetailPage({ industry }) {
       <div className="industry-detail-container">
         <div className="industry-detail-other-heading">
           <h2>Other Industries</h2>
-          <a className="text-link" href="/industries/">All industries<Icon name="arrow" /></a>
+          <a className="text-link" href={withBasePath("/industries/")}>All industries<Icon name="arrow" /></a>
         </div>
         <IndustryRevealGrid className="industry-detail-other-grid">
           {otherIndustries.map((other, index) => <article className="industry-directory-card industry-reveal-card" key={other.id} style={{ animationDelay: `${index * 70}ms` }}>
-            <img className="industry-category-image" src={other.image} alt={other.imageAlt} loading="lazy" decoding="async" />
+            <img className="industry-category-image" src={withBasePath(other.image)} alt={other.imageAlt} loading="lazy" decoding="async" />
             <div className="industry-directory-card-content">
               <span className="industry-directory-icon" style={{ animationDelay: `${index * 70 + 180}ms` }}><Icon name={other.icon} /></span>
               <h3>{other.title}</h3>
               <p>{other.description}</p>
-              <a className="text-link" href={other.href}>View industry<Icon name="arrow" /></a>
+              <a className="text-link" href={withBasePath(other.href)}>View industry<Icon name="arrow" /></a>
             </div>
           </article>)}
         </IndustryRevealGrid>
@@ -974,8 +989,8 @@ function IndustryDetailPage({ industry }) {
         <p>Book a consultation to discuss bookkeeping, tax and reporting for {industry.title.toLowerCase()}.</p>
       </div>
       <div className="bottom-cta-actions">
-        <ButtonLink href="/contact/">Book a Consultation</ButtonLink>
-        <ButtonLink href="/contact/" secondary>Request a Quote</ButtonLink>
+        <ButtonLink href={withBasePath("/contact/")}>Book a Consultation</ButtonLink>
+        <ButtonLink href={withBasePath("/contact/")} secondary>Request a Quote</ButtonLink>
       </div>
     </section>
   </>;
@@ -1058,7 +1073,7 @@ function ServiceDirectory() {
               <span className="directory-icon"><Icon name={category.icon} /></span>
               <div>
                 <p className="directory-kicker">Category {category.letter} · {category.services.length} services</p>
-                <h2><a href={`/services/${category.id}/`}>{category.title}</a></h2>
+                <h2><a href={withBasePath(`/services/${category.id}/`)}>{category.title}</a></h2>
               </div>
             </div>
             <p className="directory-description">{category.description}</p>
@@ -1070,7 +1085,7 @@ function ServiceDirectory() {
                 {isExpanded ? "Show fewer" : `Show all ${matchingServices.length} services`}
                 <Icon name={isExpanded ? "chevronUp" : "chevronDown"} />
               </button>}
-              <a className="text-link" href={`/services/${category.id}/`}>View details<Icon name="arrow" /></a>
+              <a className="text-link" href={withBasePath(`/services/${category.id}/`)}>View details<Icon name="arrow" /></a>
             </div>
           </article>;
         })}
@@ -1084,7 +1099,7 @@ function ServicesPage() {
   return <>
     <section className="service-banner">
       <div className="service-banner-inner">
-        <nav className="service-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Services</span></nav>
+        <nav className="service-breadcrumb" aria-label="Breadcrumb"><a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span><span aria-current="page">Services</span></nav>
         <div className="service-banner-copy">
           <Eyebrow>Service Directory</Eyebrow>
           <h1>Tax, accounting and advisory services</h1>
@@ -1111,8 +1126,8 @@ function ServiceCategoryPage({ category }) {
     <section className="service-detail-hero">
       <div className="service-detail-hero-inner">
         <nav className="service-detail-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Home</a><span aria-hidden="true">›</span>
-          <a href="/services/">Services</a><span aria-hidden="true">›</span>
+          <a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span>
+          <a href={withBasePath("/services/")}>Services</a><span aria-hidden="true">›</span>
           <span aria-current="page">{category.title}</span>
         </nav>
         <div className="service-detail-hero-grid">
@@ -1121,11 +1136,11 @@ function ServiceCategoryPage({ category }) {
             <h1>{details.heroTitle}</h1>
             <p>{details.heroDescription}</p>
             <div className="service-detail-hero-actions">
-              <ButtonLink href="/contact/">Book a Consultation</ButtonLink>
-              <ButtonLink href="/contact/" secondary>Request a Quote</ButtonLink>
+              <ButtonLink href={withBasePath("/contact/")}>Book a Consultation</ButtonLink>
+              <ButtonLink href={withBasePath("/contact/")} secondary>Request a Quote</ButtonLink>
             </div>
           </div>
-          <img className="service-detail-hero-image" src={details.image} alt={details.imageAlt} fetchPriority="high" />
+          <img className="service-detail-hero-image" src={withBasePath(details.image)} alt={details.imageAlt} fetchPriority="high" />
         </div>
       </div>
     </section>
@@ -1145,7 +1160,7 @@ function ServiceCategoryPage({ category }) {
           </ul>
           <div className="service-glance-pricing">
             <p>We provide a written fee quote after reviewing your needs and confirming the scope.</p>
-            <a href="/pricing/">View pricing information <Icon name="arrow" /></a>
+            <a href={withBasePath("/pricing/")}>View pricing information <Icon name="arrow" /></a>
           </div>
         </aside>
       </div>
@@ -1196,7 +1211,7 @@ function ServiceCategoryPage({ category }) {
         <div className="faq-intro">
           <Eyebrow>FAQ</Eyebrow>
           <h2>{details.faqTitle}</h2>
-          <a className="text-link" href="/resources/">Additional FAQs <Icon name="arrow" /></a>
+          <a className="text-link" href={withBasePath("/resources/")}>Additional FAQs <Icon name="arrow" /></a>
         </div>
         <div className="faq-list">
           {[...details.faqs, ...commonFaqs].map(([question, answer]) => <details className="faq-item" key={question}>
@@ -1216,7 +1231,7 @@ function ServiceCategoryPage({ category }) {
             <span className="related-service-icon"><Icon name={related.icon} /></span>
             <h3>{related.title}</h3>
             <p>{related.description}</p>
-            <a className="text-link" href={`/services/${related.id}/`}>Learn more <Icon name="arrow" /></a>
+            <a className="text-link" href={withBasePath(`/services/${related.id}/`)}>Learn more <Icon name="arrow" /></a>
           </article>)}
         </div>
       </div>
@@ -1224,8 +1239,8 @@ function ServiceCategoryPage({ category }) {
     <section className="bottom-cta service-detail-cta">
       <div className="bottom-cta-copy"><h2>{details.ctaTitle}</h2><p>{details.ctaText}</p></div>
       <div className="bottom-cta-actions">
-        <ButtonLink href="/contact/">Book a Consultation</ButtonLink>
-        <ButtonLink href="/contact/" secondary>Request a Quote</ButtonLink>
+        <ButtonLink href={withBasePath("/contact/")}>Book a Consultation</ButtonLink>
+        <ButtonLink href={withBasePath("/contact/")} secondary>Request a Quote</ButtonLink>
       </div>
     </section>
   </>;
@@ -1453,7 +1468,7 @@ function PaymentPage() {
           <span><Icon name="check" /> OTP and device confirmation stay on the provider</span>
           <span><Icon name="shield" /> Final payment link is sent after confirmation</span>
         </div>
-        <a className="text-link" href="/pricing/">Back to pricing <Icon name="arrow" /></a>
+        <a className="text-link" href={withBasePath("/pricing/")}>Back to pricing <Icon name="arrow" /></a>
       </div>
     </section>
   </>;
@@ -1498,7 +1513,7 @@ function PricingPage() {
         <button className="subscription-add-all" type="button" onClick={() => setSubscriptionCounts((current) => Object.fromEntries(Object.keys(current).map((name) => [name, 1])))}>
           <Icon name="plus" /><span>Add all subscriptions</span>
         </button>
-        <a className={`button${cartItemCount === 0 ? " is-disabled" : ""}`} href={cartItemCount === 0 ? undefined : `/payment/?type=subscription&items=${cartItemsParam}`} aria-disabled={cartItemCount === 0 ? "true" : undefined}>Request subscription cart <Icon name="arrow" /></a>
+        <a className={`button${cartItemCount === 0 ? " is-disabled" : ""}`} href={cartItemCount === 0 ? undefined : withBasePath(`/payment/?type=subscription&items=${cartItemsParam}`)} aria-disabled={cartItemCount === 0 ? "true" : undefined}>Request subscription cart <Icon name="arrow" /></a>
       </div>
       <div className="pricing-grid">{plans.map((plan) => {
         const count = plan.subscription ? subscriptionCounts[plan.name] : 1;
@@ -1515,7 +1530,7 @@ function PricingPage() {
               <button type="button" aria-label={`Add one ${plan.name} subscription`} disabled={count === 10} onClick={() => setSubscriptionCounts((current) => ({ ...current, [plan.name]: Math.min(10, current[plan.name] + 1) }))}>+</button>
             </div>
           </div> : null}
-          {plan.subscription ? <a className="button" href={`/payment/?plan=${encodeURIComponent(plan.name)}&quantity=${count}`}>Request this plan <Icon name="arrow" /></a> : <ButtonLink href="/contact/" secondary>Request a quote</ButtonLink>}
+          {plan.subscription ? <a className="button" href={withBasePath(`/payment/?plan=${encodeURIComponent(plan.name)}&quantity=${count}`)}>Request this plan <Icon name="arrow" /></a> : <ButtonLink href={withBasePath("/contact/")} secondary>Request a quote</ButtonLink>}
         </article>;
       })}</div>
       <p className="small-note price-disclaimer">Prices are illustrative starting estimates in U.S. dollars, not binding offers. We’ll confirm your final fee and accepted payment method in a written proposal. Government fees, if any, are separate.</p>
@@ -1564,7 +1579,7 @@ function ResourcesPage() {
   return <>
     <section className="resource-banner">
       <div className="resource-banner-inner">
-        <nav className="resource-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>Resources</span></nav>
+        <nav className="resource-breadcrumb" aria-label="Breadcrumb"><a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span><span>Resources</span></nav>
         <div className="resource-banner-copy">
           <Eyebrow>Resource Center</Eyebrow>
           <h1>Practical Guides on U.S.<br />Tax and Accounting</h1>
@@ -1593,7 +1608,7 @@ function ResourcesPage() {
             {matchingEntries.map((entry) => {
               const readMinutes = Math.max(1, Math.ceil(entry.body.trim().split(/\s+/).filter(Boolean).length / 220));
               return <article className="resource-card" key={entry.id}>
-                {entry.image && <img className="resource-card-image" src={entry.image} alt={entry.imageAlt || entry.title} />}
+                {entry.image && <img className="resource-card-image" src={withBasePath(entry.image)} alt={entry.imageAlt || entry.title} />}
                 <div className="resource-card-meta"><span className="resource-category-tag">{entry.category}</span><span><Icon name="clock" />{readMinutes} min read</span></div>
                 <h2>{entry.title}</h2>
                 <p>{entry.summary}</p>
@@ -1614,7 +1629,7 @@ function ResourcesPage() {
     </section>
     <section className="bottom-cta resource-cta">
       <div className="bottom-cta-copy"><h2>Have a question about your situation?</h2><p>Resources are general. A consultation addresses your specific facts.</p></div>
-      <div className="bottom-cta-actions"><ButtonLink href="/contact/">Book a consultation</ButtonLink><ButtonLink href="/contact/" secondary>Request a quote</ButtonLink></div>
+      <div className="bottom-cta-actions"><ButtonLink href={withBasePath("/contact/")}>Book a consultation</ButtonLink><ButtonLink href={withBasePath("/contact/")} secondary>Request a quote</ButtonLink></div>
     </section>
   </>;
 }
@@ -1768,7 +1783,7 @@ function ResourceAdminPage() {
   return <>
     <section className="resource-banner">
       <div className="resource-banner-inner">
-        <nav className="resource-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/resources/">Resources</a><span aria-hidden="true">›</span><span>Owner</span></nav>
+        <nav className="resource-breadcrumb" aria-label="Breadcrumb"><a href={withBasePath("/")}>Home</a><span aria-hidden="true">›</span><a href={withBasePath("/resources/")}>Resources</a><span aria-hidden="true">›</span><span>Owner</span></nav>
         <div className="resource-banner-copy"><Eyebrow>Private owner area</Eyebrow><h1>Resource manager</h1><p>Create, edit, publish, unpublish, or remove resources from your library.</p></div>
       </div>
     </section>
@@ -1798,14 +1813,14 @@ function ResourceAdminPage() {
           <label>Article text<textarea name="body" rows="10" value={draft.body} onChange={(event) => setDraft({ ...draft, body: event.target.value })} maxLength="200000" required /></label>
           <label>Cover image <span className="resource-optional">(optional — JPG, PNG, WebP, or GIF, up to 5 MB)</span><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => { setSelectedImage(event.target.files?.[0] || null); setError(""); }} /></label>
           <label>Image description <span className="resource-optional">(optional)</span><input name="imageAlt" value={draft.imageAlt} onChange={(event) => setDraft({ ...draft, imageAlt: event.target.value })} maxLength="160" placeholder="Describe the image for screen readers" /></label>
-          {draft.image && !selectedImage && <div className="owner-current-image"><img src={draft.image} alt={draft.imageAlt || draft.title} /><button className="resource-delete-button" type="button" onClick={() => setDraft({ ...draft, image: "", imageAlt: "" })}>Remove current image</button></div>}
+          {draft.image && !selectedImage && <div className="owner-current-image"><img src={withBasePath(draft.image)} alt={draft.imageAlt || draft.title} /><button className="resource-delete-button" type="button" onClick={() => setDraft({ ...draft, image: "", imageAlt: "" })}>Remove current image</button></div>}
           {selectedImage && <p className="resource-selected-image">Selected image: {selectedImage.name}</p>}
           <label>Publication status<select name="status" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}><option value="draft">Draft — not public</option><option value="published">Published — visible to everyone</option></select></label>
           <div className="resource-form-actions"><button className="button" type="submit" disabled={isSaving}>{isSaving ? "Saving…" : draft.status === "published" ? "Save and publish" : "Save draft"}<Icon name="arrow" /></button><button className="button button-secondary" type="button" onClick={() => { setIsEditorOpen(false); setError(""); }}>Cancel</button></div>
         </form>}
         <div className="owner-resource-list-heading"><h3>Your resources</h3><span>{entries.length} total</span></div>
         {entries.length ? <div className="owner-resource-list">{entries.map((entry) => <article className="owner-resource-row" key={entry.id}>
-          {entry.image && <img src={entry.image} alt={entry.imageAlt || entry.title} />}
+          {entry.image && <img src={withBasePath(entry.image)} alt={entry.imageAlt || entry.title} />}
           <div className="owner-resource-info"><span className={`owner-resource-status${entry.status === "published" ? " is-published" : ""}`}>{entry.status === "published" ? "Published" : "Draft"}</span><h3>{entry.title}</h3><p>{entry.category} · Updated {new Date(entry.updatedAt).toLocaleDateString()}</p></div>
           <div className="owner-resource-actions"><button className="text-link" type="button" onClick={() => startEditingResource(entry)}>Edit</button><button className="resource-delete-button" type="button" onClick={() => handleDeleteResource(entry)}>Delete</button></div>
         </article>)}</div> : <p className="resource-empty owner-empty">No resources yet. Create a draft or publish your first guide.</p>}
@@ -1940,8 +1955,8 @@ function NotFoundPage() {
     <section className="section not-found-section">
       <h2>Let’s get you back on track.</h2>
       <div className="button-row">
-        <ButtonLink href="/">Return home</ButtonLink>
-        <ButtonLink href="/services/" secondary>Explore services</ButtonLink>
+        <ButtonLink href={withBasePath("/")}>Return home</ButtonLink>
+        <ButtonLink href={withBasePath("/services/")} secondary>Explore services</ButtonLink>
       </div>
     </section>
   </>;
@@ -1958,8 +1973,8 @@ function Callout() {
       <p>Tell us what you need and we’ll recommend a practical scope of services.</p>
     </div>
     <div className="bottom-cta-actions">
-      <ButtonLink href="/contact/">Book a consultation</ButtonLink>
-      <ButtonLink href="/contact/" secondary>Request a quote</ButtonLink>
+      <ButtonLink href={withBasePath("/contact/")}>Book a consultation</ButtonLink>
+      <ButtonLink href={withBasePath("/contact/")} secondary>Request a quote</ButtonLink>
     </div>
   </section>;
 }
@@ -1968,7 +1983,7 @@ function FooterColumn({ title, links }) {
   return <nav className="footer-column" aria-label={title}>
     <h2>{title}</h2>
     <ul>{links.map(([label, href]) => <li key={label}>{href
-      ? <a href={href}>{label}</a>
+      ? <a href={withBasePath(href)}>{label}</a>
       : <span aria-disabled="true" title="This page is not available yet">{label}</span>}</li>)}</ul>
   </nav>;
 }
@@ -1999,7 +2014,7 @@ function Footer() {
   return <footer className="site-footer">
     <div className="footer-main">
       <div className="footer-brand-block">
-        <a className="brand footer-brand" href="/" aria-label="AMCO Consultants home"><Mark /></a>
+        <a className="brand footer-brand" href={withBasePath("/")} aria-label="AMCO Consultants home"><Mark /></a>
         <p>Professional tax, bookkeeping, payroll and business compliance services for individuals, entrepreneurs and growing businesses.</p>
         <p className="footer-tagline">Your trusted partner for U.S. tax and accounting solutions.</p>
       </div>
@@ -2010,11 +2025,11 @@ function Footer() {
         <h2>Contact</h2>
         <div className="footer-contact-item"><Icon name="phone" /><div><strong>Phone</strong><em><a href="tel:+14319065747">+1 (431) 906-5747</a></em></div></div>
         <div className="footer-contact-item"><Icon name="mail" /><div><strong>Email</strong><em><a href="mailto:contact@charteredaccountant.pk">contact@charteredaccountant.pk</a></em></div></div>
-        <a className="button footer-associate-button" href="/arslan-mohsan-and-co/">Arslan Mohsan &amp; Co. <Icon name="arrow" /></a>
+        <a className="button footer-associate-button" href={withBasePath("/arslan-mohsan-and-co/")}>Arslan Mohsan &amp; Co. <Icon name="arrow" /></a>
       </div>
     </div>
     <div className="footer-legal">
-      <p id="footer-disclaimer">CAA authorization belongs to the individual Certifying Acceptance Agent and does not grant unrestricted authority to represent taxpayers before the IRS. AMCO Consultants is not affiliated with or endorsed by the IRS or any government agency. We do not provide legal, audit, attest, or investment advisory services. See our <a href="/services/#important-service-notes">service information</a> for details.</p>
+      <p id="footer-disclaimer">CAA authorization belongs to the individual Certifying Acceptance Agent and does not grant unrestricted authority to represent taxpayers before the IRS. AMCO Consultants is not affiliated with or endorsed by the IRS or any government agency. We do not provide legal, audit, attest, or investment advisory services. See our <a href={withBasePath("/services/#important-service-notes")}>service information</a> for details.</p>
       <span>© {new Date().getFullYear()} AMCO Consultants. All rights reserved.</span>
     </div>
   </footer>;

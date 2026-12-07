@@ -13,13 +13,14 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 const { default: App, pages } = await vite.ssrLoadModule("/src/App.jsx");
+const basePath = vite.config.base === "/" ? "" : vite.config.base.replace(/\/$/, "");
 await vite.close();
 const manifest = JSON.parse(await readFile(path.join(outputDirectory, ".vite", "manifest.json"), "utf8"));
 const entry = Object.values(manifest).find((item) => item.isEntry);
 if (!entry) throw new Error("Could not find the built React entry in the Vite manifest.");
 
-const scriptUrl = `/${entry.file}`;
-const styleLinks = (entry.css || []).map((file) => `<link rel="stylesheet" href="/${file}">`).join("\n    ");
+const scriptUrl = `${basePath}/${entry.file}`;
+const styleLinks = (entry.css || []).map((file) => `<link rel="stylesheet" href="${basePath}/${file}">`).join("\n    ");
 
 for (const [pageId, page] of Object.entries(pages)) {
   const markup = renderToString(createElement(App, { pageId }));
@@ -40,11 +41,11 @@ for (const [pageId, page] of Object.entries(pages)) {
     <meta property="og:description" content="${page.description}">
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary">
-    <link rel="icon" type="image/png" sizes="96x96" href="/amco-consultants-icon.png?v=13">
-    <link rel="apple-touch-icon" href="/amco-consultants-icon.png?v=13">
+    <link rel="icon" type="image/png" sizes="96x96" href="${basePath}/amco-consultants-icon.png?v=13">
+    <link rel="apple-touch-icon" href="${basePath}/amco-consultants-icon.png?v=13">
     ${robotsMeta}
     <title>${pageTitle}</title>
-    <link rel="canonical" href="${canonicalPath}">
+    <link rel="canonical" href="${basePath}${canonicalPath}">
     ${styleLinks}
   </head>
   <body>
@@ -57,6 +58,9 @@ for (const [pageId, page] of Object.entries(pages)) {
   const filePath = path.join(outputDirectory, relativePath);
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, html);
+  if (pageId === "notFound") {
+    await writeFile(path.join(outputDirectory, "404.html"), html);
+  }
 }
 
 console.log(`Pre-rendered ${Object.keys(pages).length} SEO-ready pages.`);
