@@ -1,8 +1,6 @@
 import { defineConfig } from "vite";
 
-export const siteBasePath = "/AMCO-Consultants/";s
-export default defineConfig({
-  base: siteBasePath,
+export const siteBasePath = "/AMCO-Consultants/";
   server: {
     proxy: {
       "/api": {
