@@ -1,18 +1,15 @@
 import { defineConfig } from "vite";
 
 export const siteBasePath = "/AMCO-Consultants/";
+
+export default defineConfig({
+  base: siteBasePath,
   server: {
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8787",
-        changeOrigin: false,
+        target: "http://localhost:3000",
+        changeOrigin: true,
       },
-    },
-  },
-  build: {
-    manifest: true,
-    rollupOptions: {
-      input: "index.html",
     },
   },
 });
