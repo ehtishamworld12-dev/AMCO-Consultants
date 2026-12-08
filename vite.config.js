@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 
-export const siteBasePath = "/AMCO-Consultants/";
+export const siteBasePath = "/AMCO-Consultants/";s
 export default defineConfig({
   base: siteBasePath,
   server: {
