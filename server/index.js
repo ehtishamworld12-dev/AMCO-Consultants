@@ -4,9 +4,11 @@ import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resourceCategories } from "../src/resourceCategories.js";
+import { siteBasePath } from "../vite.config.js";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const outputDirectory = path.join(projectRoot, "dist");
+const deploymentBasePath = siteBasePath === "/" ? "" : siteBasePath.replace(/\/$/, "");
 const sessionDurationSeconds = 12 * 60 * 60;
 const maximumRequestBytes = 8 * 1024 * 1024;
 const maximumImageCharacters = Math.ceil(5 * 1024 * 1024 * 4 / 3) + 128;
@@ -337,7 +339,10 @@ async function serveStatic(request, response, url) {
   } catch {
     throw new HttpError(400, "The requested path is invalid.");
   }
-  const relativePath = path.normalize(decodedPath).replace(/^[/\\]+/, "");
+  const sitePath = deploymentBasePath && (decodedPath === deploymentBasePath || decodedPath.startsWith(`${deploymentBasePath}/`))
+    ? decodedPath.slice(deploymentBasePath.length) || "/"
+    : decodedPath;
+  const relativePath = path.normalize(sitePath).replace(/^[/\\]+/, "");
   const requestedPath = path.resolve(outputDirectory, relativePath);
   if (requestedPath !== outputDirectory && !requestedPath.startsWith(`${outputDirectory}${path.sep}`)) {
     throw new HttpError(403, "The requested path is not available.");

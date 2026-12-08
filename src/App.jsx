@@ -41,7 +41,7 @@ export const pages = {
   about: {
     path: "/about/",
     label: "About Us",
-    title: "About AMCO | Your U.S. Accounting Partner",
+    title: "About AMCO Consultants | Your U.S. Accounting Partner",
     description:
       "Learn about AMCO Consultants’ mission, values, leadership, credentials and approach to U.S. tax and accounting services.",
   },
@@ -64,7 +64,7 @@ export const pages = {
     label: "Services",
     title: "U.S. Tax & Accounting Services | AMCO Consultants",
     description:
-      "Explore AMCO services, including tax preparation, bookkeeping, payroll, ITIN and CAA support, sales tax, business compliance and financial advisory.",
+      "Explore AMCO Consultants’ services, including tax preparation, bookkeeping, payroll, ITIN and CAA support, sales tax, business compliance and financial advisory.",
   },
   pricing: {
     path: "/pricing/",
